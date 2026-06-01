@@ -1,0 +1,882 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>和县三中 · 学生社区</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        input, textarea, select, button { font-size: 16px; }
+        body {
+            background: #f0f2f5;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .auth-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #e3f2e9, #c8e0d4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .auth-card {
+            max-width: 420px;
+            width: 90%;
+            background: white;
+            border-radius: 2rem;
+            padding: 2rem 1.5rem;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.2);
+        }
+        .hidden { display: none; }
+        .chat-app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: #fff;
+        }
+        .chat-header {
+            background: #1e4a2f;
+            color: white;
+            padding: 0.8rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: #f5b042;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+        }
+        .menu-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.6rem;
+            cursor: pointer;
+        }
+        .online-stats {
+            font-size: 0.7rem;
+            background: rgba(0,0,0,0.3);
+            padding: 0.2rem 0.5rem;
+            border-radius: 1rem;
+        }
+        .tab-bar {
+            display: flex;
+            background: #fff;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 0.6rem;
+            font-weight: 600;
+            color: #5f7b6c;
+            cursor: pointer;
+            background: #f9fafc;
+            border: none;
+            font-size: 0.9rem;
+        }
+        .tab.active {
+            color: #1e4a2f;
+            border-bottom: 2px solid #1e4a2f;
+            background: white;
+        }
+        .view-container {
+            flex: 1;
+            overflow-y: auto;
+            position: relative;
+        }
+        .message-list, .friend-list-view, .private-chat-view {
+            height: 100%;
+            overflow-y: auto;
+            padding: 1rem;
+            background: #f9fafc;
+        }
+        .friend-item {
+            background: white;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            margin-bottom: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .friend-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .friend-avatar {
+            width: 40px;
+            height: 40px;
+            background: #cbd5e0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        .friend-name {
+            font-weight: 600;
+        }
+        .private-chat-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.5rem 1rem;
+            background: #fff;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 10;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #1e4a2f;
+        }
+        .private-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .private-message {
+            max-width: 80%;
+            padding: 0.5rem 0.8rem;
+            border-radius: 1rem;
+            background: #e5e7eb;
+            align-self: flex-start;
+            word-break: break-word;
+        }
+        .private-message.own {
+            align-self: flex-end;
+            background: #1e4a2f;
+            color: white;
+        }
+        .input-area {
+            background: white;
+            padding: 0.8rem;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .input-tools { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+        .tool-btn {
+            background: #eef2f5;
+            border: none;
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+        .text-input {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid #ddd;
+            border-radius: 1.5rem;
+            resize: none;
+            font-family: inherit;
+        }
+        .send-btn {
+            background: #1e4a2f;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            align-self: flex-end;
+            cursor: pointer;
+        }
+        .emoji-picker {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.3rem;
+            margin-top: 0.3rem;
+            background: #f9f9fb;
+            border-radius: 1rem;
+            padding: 0.3rem;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .emoji { font-size: 1.3rem; cursor: pointer; }
+        .side-menu {
+            position: fixed;
+            top: 0;
+            right: -280px;
+            width: 280px;
+            height: 100%;
+            background: white;
+            box-shadow: -2px 0 12px rgba(0,0,0,0.1);
+            z-index: 1100;
+            transition: right 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+        }
+        .side-menu.open { right: 0; }
+        .menu-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0; margin-bottom: 1rem; }
+        .close-menu { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+        .menu-item { padding: 0.8rem; border-bottom: 1px solid #f0f2f5; cursor: pointer; display: flex; align-items: center; gap: 0.8rem; }
+        .menu-item:hover { background: #f5f7fa; }
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            z-index: 1050;
+            display: none;
+        }
+        .overlay.show { display: block; }
+        .modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            width: 280px;
+            z-index: 1300;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            display: none;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .modal textarea, .modal input, .modal select { width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 0.5rem; }
+        .modal button { background: #1e4a2f; color: white; border: none; padding: 0.5rem; border-radius: 2rem; cursor: pointer; }
+        .like-list-modal { max-height: 200px; overflow-y: auto; }
+        .logout-btn { background: rgba(255,255,255,0.2); border: none; color: white; padding: 0.3rem 0.8rem; border-radius: 2rem; cursor: pointer; }
+    </style>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<!-- 登录/注册界面 -->
+<div id="authContainer" class="auth-container">
+    <div class="auth-card" id="loginPanel">
+        <div style="text-align:center; margin-bottom:1rem;"><h2>和县三中 · 学生空间</h2></div>
+        <input type="text" id="loginUsername" placeholder="用户名" style="width:100%; padding:0.8rem; margin-bottom:1rem; border-radius:1rem; border:1px solid #ccc;">
+        <div style="position:relative;">
+            <input type="password" id="loginPassword" placeholder="密码" style="width:100%; padding:0.8rem; border-radius:1rem; border:1px solid #ccc;">
+            <span id="toggleLoginPwd" style="position:absolute; right:10px; top:8px; cursor:pointer;">👁️</span>
+        </div>
+        <button id="doLoginBtn" style="width:100%; margin-top:1rem; background:#1e4a2f; color:white; border:none; padding:0.8rem; border-radius:2rem;">登录</button>
+        <div style="text-align:center; margin-top:1rem;">如没有 <span id="showRegBtn" style="color:#1e4a2f; font-weight:bold; cursor:pointer;">立即注册</span></div>
+    </div>
+    <div class="auth-card hidden" id="registerPanel">
+        <div style="text-align:center; margin-bottom:1rem;"><h2>注册新账号</h2></div>
+        <input type="text" id="regUsername" placeholder="用户名" style="width:100%; padding:0.8rem; margin-bottom:1rem; border-radius:1rem;">
+        <div style="position:relative; margin-bottom:1rem;">
+            <input type="password" id="regPassword" placeholder="密码" style="width:100%; padding:0.8rem; border-radius:1rem;">
+            <span id="toggleRegPwd" style="position:absolute; right:10px; top:8px; cursor:pointer;">👁️</span>
+        </div>
+        <div style="position:relative; margin-bottom:1rem;">
+            <input type="password" id="regConfirmPwd" placeholder="确认密码" style="width:100%; padding:0.8rem; border-radius:1rem;">
+            <span id="toggleRegConfirmPwd" style="position:absolute; right:10px; top:8px; cursor:pointer;">👁️</span>
+        </div>
+        <input type="text" id="regCaptcha" placeholder="验证码 (13452)" style="width:100%; padding:0.8rem; margin-bottom:1rem; border-radius:1rem;">
+        <button id="doRegBtn" style="width:100%; background:#2c6e9e; color:white; border:none; padding:0.8rem; border-radius:2rem;">创建账户</button>
+        <div style="text-align:center; margin-top:1rem;"><span id="backToLogin" style="cursor:pointer;">← 返回登录</span></div>
+    </div>
+</div>
+
+<!-- 聊天主界面 -->
+<div id="chatApp" class="chat-app" style="display: none;">
+    <div class="chat-header">
+        <div class="header-left">
+            <div class="avatar" id="userAvatar"></div>
+            <span id="currentUserDisplay"></span>
+            <span class="online-stats" id="onlineStats">今日访问:0 总注册:0</span>
+        </div>
+        <button class="menu-btn" id="menuBtn">☰</button>
+    </div>
+    <div class="tab-bar">
+        <button class="tab active" data-view="channel">聊天频道</button>
+        <button class="tab" data-view="friends">我的好友</button>
+    </div>
+    <div class="view-container">
+        <div id="channelView" class="message-list"></div>
+        <div id="friendsView" class="friend-list-view" style="display:none;"></div>
+        <div id="privateChatView" class="private-chat-view" style="display:none;">
+            <div class="private-chat-header">
+                <button class="back-btn" id="backToFriendsBtn">← 返回</button>
+                <span id="privateChatTargetName"></span>
+            </div>
+            <div id="privateMessagesContainer" class="private-messages"></div>
+            <div class="input-area" style="border-top: none;">
+                <div class="input-tools">
+                    <button class="tool-btn" id="privateEmojiBtn">😊 表情</button>
+                    <button class="tool-btn" id="privateImageBtn">🖼️ 图片</button>
+                    <button class="tool-btn" id="privateVideoBtn">🎥 视频</button>
+                    <button class="tool-btn" id="privateFileBtn">📎 文件</button>
+                </div>
+                <textarea id="privateMessageText" class="text-input" rows="2" placeholder="输入私信..."></textarea>
+                <button class="send-btn" id="sendPrivateMsgBtn">发送</button>
+            </div>
+        </div>
+    </div>
+    <div id="channelInputArea" class="input-area">
+        <div class="input-tools">
+            <button class="tool-btn" id="emojiBtn">😊 表情</button>
+            <button class="tool-btn" id="imageBtn">🖼️ 图片</button>
+            <button class="tool-btn" id="videoBtn">🎥 视频</button>
+            <button class="tool-btn" id="fileBtn">📎 文件</button>
+        </div>
+        <div id="emojiPanel" class="emoji-picker" style="display:none;"></div>
+        <textarea id="messageText" class="text-input" rows="2" placeholder="说点什么... 支持文字、文件(普通用户不能发图片/视频)"></textarea>
+        <button class="send-btn" id="sendMsgBtn">发送</button>
+    </div>
+</div>
+
+<!-- 侧边菜单 -->
+<div id="sideMenu" class="side-menu">
+    <div class="menu-header"><strong>菜单</strong><button class="close-menu" id="closeMenuBtn">✕</button></div>
+    <div class="menu-item" id="profileMenuItem">👤 个人资料</div>
+    <div class="menu-item" id="settingsMenuItem">⚙️ 通用设置</div>
+    <div class="menu-item" id="reportMenuItem">🚩 举报中心</div>
+    <div class="menu-item" id="userManageMenuItem" style="display:none;">👑 用户管理</div>
+    <div class="menu-item" id="aboutMenuItem">ℹ️ 关于</div>
+</div>
+<div id="overlay" class="overlay"></div>
+
+<!-- 模态框 -->
+<div id="profileModal" class="modal"><h3>个人资料</h3><label>头像上传</label><input type="file" id="avatarUpload" accept="image/*"><label>昵称</label><input type="text" id="profileNickname"><label>喜欢的游戏</label><input type="text" id="profileGame"><label>喜欢的运动</label><input type="text" id="profileSport"><label>个性签名</label><textarea id="profileBio" rows="2"></textarea><button id="saveProfileBtn">保存</button><button id="closeProfileBtn">取消</button></div>
+<div id="settingsModal" class="modal"><h3>通用设置</h3><label>字体大小</label><select id="fontSizeSelect"><option value="14">小</option><option value="16" selected="">中</option><option value="18">大</option></select><label>主题</label><select id="themeSelect"><option value="light">浅色</option><option value="dark">深色</option></select><button id="closeSettingsBtn">关闭</button></div>
+<div id="likeListModal" class="modal"><h3>点赞列表</h3><div id="likeListContent" class="like-list-modal"></div><button id="closeLikeListBtn">关闭</button></div>
+
+<script>
+    // ---------- 存储键 ----------
+    const STORAGE_USERS = "studentDB";
+    const STORAGE_MESSAGES = "chatMessages";
+    const STORAGE_REPORTS = "reports";
+    const STORAGE_PROFILES = "userProfiles";
+    const STORAGE_FRIENDS = "friends";
+    const STORAGE_PRIVATE_MSGS = "privateMsgs";
+    const STORAGE_STATS = "siteStats";
+
+    // ---------- 统计 ----------
+    function updateStats() {
+        let stats = JSON.parse(localStorage.getItem(STORAGE_STATS) || '{"totalVisits":0,"todayVisits":0,"lastDate":""}');
+        const today = new Date().toDateString();
+        if (stats.lastDate !== today) {
+            stats.todayVisits = 0;
+            stats.lastDate = today;
+        }
+        stats.totalVisits++;
+        stats.todayVisits++;
+        localStorage.setItem(STORAGE_STATS, JSON.stringify(stats));
+        document.getElementById("onlineStats").innerText = `今日访问:${stats.todayVisits} 总注册:${getUsers().length}`;
+    }
+
+    // ---------- 用户库 ----------
+    function initUsers() { if (!localStorage.getItem(STORAGE_USERS)) localStorage.setItem(STORAGE_USERS, JSON.stringify([])); }
+    function getUsers() { return JSON.parse(localStorage.getItem(STORAGE_USERS)); }
+    function saveUsers(users) { localStorage.setItem(STORAGE_USERS, JSON.stringify(users)); }
+    function addUser(username, password) {
+        let users = getUsers();
+        if (users.find(u => u.username === username)) return false;
+        const isFirst = users.length === 0;
+        users.push({ username, password, role: isFirst ? 'admin' : 'user' });
+        saveUsers(users);
+        let profiles = getProfiles();
+        if (!profiles[username]) profiles[username] = { nickname: username, avatar: null, game: "", sport: "", bio: "" };
+        saveProfiles(profiles);
+        if (!localStorage.getItem(STORAGE_FRIENDS)) localStorage.setItem(STORAGE_FRIENDS, '{}');
+        return true;
+    }
+    function verifyUser(username, password) { return getUsers().find(u => u.username === username && u.password === password) !== undefined; }
+    function getUserRole(username) { let u = getUsers().find(u => u.username === username); return u ? u.role : 'user'; }
+    function setUserRole(username, role) { let users = getUsers(); let u = users.find(u => u.username === username); if (u) u.role = role; saveUsers(users); }
+
+    // 个人资料
+    function getProfiles() { return JSON.parse(localStorage.getItem(STORAGE_PROFILES) || '{}'); }
+    function saveProfiles(p) { localStorage.setItem(STORAGE_PROFILES, JSON.stringify(p)); }
+    function getProfile(username) { let p = getProfiles(); if (!p[username]) p[username] = { nickname: username, avatar: null, game: "", sport: "", bio: "" }; return p[username]; }
+    function updateProfile(username, updates) { let p = getProfiles(); if (!p[username]) p[username] = { nickname: username, avatar: null, game: "", sport: "", bio: "" }; Object.assign(p[username], updates); saveProfiles(p); }
+
+    // 消息库
+    function getMessages() { return JSON.parse(localStorage.getItem(STORAGE_MESSAGES) || '[]'); }
+    function saveMessages(msgs) { localStorage.setItem(STORAGE_MESSAGES, JSON.stringify(msgs)); }
+    function addMessage(msg) { let msgs = getMessages(); msgs.unshift(msg); saveMessages(msgs); }
+    function deleteMessageById(id) { let msgs = getMessages(); saveMessages(msgs.filter(m => m.id !== id)); }
+    function toggleLike(msgId, username) { let msgs = getMessages(); let msg = msgs.find(m => m.id === msgId); if (msg) { if (!msg.likes) msg.likes = []; if (msg.likes.includes(username)) msg.likes = msg.likes.filter(u => u !== username); else msg.likes.push(username); saveMessages(msgs); return true; } return false; }
+    function addComment(msgId, username, text, parentId = null) {
+        let msgs = getMessages(); let msg = msgs.find(m => m.id === msgId);
+        if (!msg) return;
+        if (!msg.comments) msg.comments = [];
+        let newC = { id: Date.now(), user: username, text, time: new Date().toLocaleString(), replies: [] };
+        if (parentId) {
+            let parent = msg.comments.find(c => c.id === parentId);
+            if (parent) { if (!parent.replies) parent.replies = []; parent.replies.push(newC); }
+        } else { msg.comments.push(newC); }
+        saveMessages(msgs);
+    }
+
+    // 好友系统
+    function getFriends(username) { let f = JSON.parse(localStorage.getItem(STORAGE_FRIENDS) || '{}'); return f[username] || []; }
+    function saveFriends(username, friends) { let f = JSON.parse(localStorage.getItem(STORAGE_FRIENDS) || '{}'); f[username] = friends; localStorage.setItem(STORAGE_FRIENDS, JSON.stringify(f)); }
+    function addFriend(username, friend) { let f = getFriends(username); if (!f.includes(friend)) { f.push(friend); saveFriends(username, f); } }
+    function removeFriend(username, friend) { let f = getFriends(username); saveFriends(username, f.filter(u => u !== friend)); }
+    function isFriend(username, friend) { return getFriends(username).includes(friend); }
+
+    // 私信
+    function getPrivateMsgs(userA, userB) { let key = [userA, userB].sort().join('_'); let all = JSON.parse(localStorage.getItem(STORAGE_PRIVATE_MSGS) || '{}'); return all[key] || []; }
+    function sendPrivateMsg(from, to, text) { let key = [from, to].sort().join('_'); let all = JSON.parse(localStorage.getItem(STORAGE_PRIVATE_MSGS) || '{}'); if (!all[key]) all[key] = []; all[key].push({ from, to, text, time: new Date().toLocaleString() }); localStorage.setItem(STORAGE_PRIVATE_MSGS, JSON.stringify(all)); }
+
+    // 辅助
+    function formatTime() { return new Date().toLocaleString(); }
+    function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, function (m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
+    async function compressImage(file, maxSizeKB = 200) {
+        return new Promise((resolve, reject) => {
+            let reader = new FileReader();
+            reader.onload = e => {
+                let img = new Image();
+                img.onload = () => {
+                    let canvas = document.createElement('canvas');
+                    let ctx = canvas.getContext('2d');
+                    let width = img.width, height = img.height;
+                    let quality = 0.7;
+                    canvas.width = width; canvas.height = height;
+                    ctx.drawImage(img, 0, 0, width, height);
+                    let dataUrl = canvas.toDataURL('image/jpeg', quality);
+                    while (dataUrl.length > maxSizeKB * 1024 && quality > 0.1) { quality -= 0.1; dataUrl = canvas.toDataURL('image/jpeg', quality); }
+                    resolve(dataUrl);
+                };
+                img.onerror = reject;
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+    function fileToBase64(file) { return new Promise((resolve, reject) => { let reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); }); }
+
+    let currentUser = null, currentUserRole = null;
+    let pendingMedia = null;
+    let currentReportMsgId = null;
+    let currentPrivateChatTarget = null;
+
+    // 渲染聊天频道
+    function renderMessages() {
+        let container = document.getElementById("channelView");
+        if (!container) return;
+        let messages = getMessages();
+        container.innerHTML = "";
+        messages.forEach(msg => {
+            let div = document.createElement("div"); div.className = "message-item";
+            let header = document.createElement("div"); header.className = "msg-header";
+            let userSpan = document.createElement("span"); userSpan.className = "msg-user";
+            userSpan.innerText = getProfile(msg.username).nickname || msg.username;
+            userSpan.title = msg.username;
+            userSpan.onclick = () => showUserProfile(msg.username);
+            header.appendChild(userSpan);
+            let timeSpan = document.createElement("span"); timeSpan.className = "msg-time"; timeSpan.innerText = msg.time;
+            header.appendChild(timeSpan);
+            div.appendChild(header);
+            let contentDiv = document.createElement("div"); contentDiv.className = "msg-content";
+            if (msg.text) { let p = document.createElement("p"); p.innerText = msg.text; contentDiv.appendChild(p); }
+            if (msg.media && msg.media.type.startsWith("image/")) {
+                let img = document.createElement("img"); img.src = msg.media.data; img.className = "media-preview";
+                img.onclick = () => { let a = document.createElement("a"); a.href = msg.media.data; a.download = "image.jpg"; a.click(); };
+                contentDiv.appendChild(img);
+            }
+            if (msg.media && msg.media.type.startsWith("video/")) {
+                let video = document.createElement("video"); video.src = msg.media.data; video.controls = true; video.className = "media-preview";
+                contentDiv.appendChild(video);
+            }
+            if (msg.media && msg.media.type === "application/octet-stream" && msg.media.name) {
+                let a = document.createElement("a"); a.href = msg.media.data; a.download = msg.media.name; a.innerText = `📄 ${msg.media.name}`; a.className = "file-attach";
+                contentDiv.appendChild(a);
+            }
+            div.appendChild(contentDiv);
+            let actions = document.createElement("div"); actions.className = "msg-actions";
+            let likeSpan = document.createElement("span"); likeSpan.className = "action-btn"; likeSpan.innerHTML = `❤️ ${(msg.likes || []).length}`;
+            likeSpan.onclick = (e) => { e.stopPropagation(); toggleLike(msg.id, currentUser); renderMessages(); };
+            let likeListSpan = document.createElement("span"); likeListSpan.className = "like-list"; likeListSpan.innerText = "查看点赞者";
+            likeListSpan.onclick = (e) => { e.stopPropagation(); let likes = msg.likes || []; document.getElementById("likeListContent").innerHTML = likes.length ? likes.map(u => `<div>${escapeHtml(getProfile(u).nickname || u)} (${u})</div>`).join('') : "暂无点赞"; document.getElementById("likeListModal").style.display = "flex"; };
+            actions.appendChild(likeSpan); actions.appendChild(likeListSpan);
+            let commentSpan = document.createElement("span"); commentSpan.className = "action-btn"; commentSpan.innerHTML = `💬 ${(msg.comments || []).reduce((a, c) => a + 1 + (c.replies?.length || 0), 0)}`;
+            commentSpan.onclick = (e) => { e.stopPropagation(); let existing = div.querySelector(".comment-area"); if (existing) existing.remove(); else { let ca = document.createElement("div"); ca.className = "comment-area"; renderComments(ca, msg.comments || [], msg.id, null); let newDiv = document.createElement("div"); newDiv.className = "comment-input"; let inp = document.createElement("input"); inp.placeholder = "写评论..."; let btn = document.createElement("button"); btn.innerText = "发送"; btn.onclick = () => { if (inp.value.trim()) { addComment(msg.id, currentUser, inp.value.trim(), null); renderMessages(); } }; newDiv.appendChild(inp); newDiv.appendChild(btn); ca.appendChild(newDiv); div.appendChild(ca); } };
+            actions.appendChild(commentSpan);
+            if (msg.username === currentUser) {
+                let delSpan = document.createElement("span"); delSpan.className = "action-btn delete-btn"; delSpan.innerHTML = "🗑️ 删除";
+                delSpan.onclick = (e) => { e.stopPropagation(); if (confirm("删除？")) { deleteMessageById(msg.id); renderMessages(); } };
+                actions.appendChild(delSpan);
+            }
+            let reportSpan = document.createElement("span"); reportSpan.className = "action-btn report-btn"; reportSpan.innerHTML = "🚩 举报";
+            reportSpan.onclick = (e) => { e.stopPropagation(); currentReportMsgId = msg.id; document.getElementById("reportModal").style.display = "flex"; };
+            actions.appendChild(reportSpan);
+            div.appendChild(actions);
+            container.appendChild(div);
+        });
+        applySettings();
+    }
+
+    function renderComments(container, comments, msgId, parentId) {
+        comments.forEach(c => {
+            let cd = document.createElement("div"); cd.className = "comment-item";
+            cd.innerHTML = `<strong>${escapeHtml(getProfile(c.user).nickname || c.user)}</strong> ${escapeHtml(c.text)} <span style="font-size:0.7rem;">${c.time}</span>`;
+            let replyBtn = document.createElement("span"); replyBtn.className = "reply-btn"; replyBtn.innerText = "回复";
+            replyBtn.onclick = () => { let existing = cd.querySelector(".reply-input"); if (existing) existing.remove(); else { let rd = document.createElement("div"); rd.className = "comment-input reply-input"; let inp = document.createElement("input"); inp.placeholder = "回复..."; let btn = document.createElement("button"); btn.innerText = "发送"; btn.onclick = () => { if (inp.value.trim()) { addComment(msgId, currentUser, inp.value.trim(), c.id); renderMessages(); } }; rd.appendChild(inp); rd.appendChild(btn); cd.appendChild(rd); } };
+            cd.appendChild(replyBtn);
+            container.appendChild(cd);
+            if (c.replies && c.replies.length) {
+                let rc = document.createElement("div"); rc.className = "comment-reply";
+                renderComments(rc, c.replies, msgId, c.id);
+                container.appendChild(rc);
+            }
+        });
+    }
+
+    // 发送频道消息
+    async function sendChannelMessage() {
+        let text = document.getElementById("messageText").value.trim();
+        if (!text && !pendingMedia) return;
+        let mediaCopy = pendingMedia ? { ...pendingMedia } : null;
+        if (mediaCopy && (mediaCopy.type.startsWith("image/") || mediaCopy.type.startsWith("video/")) && currentUserRole !== 'admin') {
+            alert("权限不足：只有站长和管理员可以发送图片和视频");
+            return;
+        }
+        pendingMedia = null;
+        let newMsg = { id: Date.now(), username: currentUser, time: formatTime(), text: text || "", media: mediaCopy, likes: [], comments: [] };
+        addMessage(newMsg);
+        document.getElementById("messageText").value = "";
+        renderMessages();
+    }
+
+    function handleFileUpload(acceptType, isImageOrVideo, isPrivate = false) {
+        if (isImageOrVideo && currentUserRole !== 'admin') {
+            alert("只有站长和管理员可以发送图片或视频");
+            return;
+        }
+        let input = document.createElement("input"); input.type = "file"; input.accept = acceptType;
+        input.onchange = async (e) => {
+            let file = e.target.files[0];
+            if (!file) return;
+            try {
+                let data;
+                if (acceptType === "image/*") {
+                    data = await compressImage(file, 200);
+                    pendingMedia = { type: "image/jpeg", data: data, name: file.name };
+                } else if (acceptType === "video/*") {
+                    let base64 = await fileToBase64(file);
+                    pendingMedia = { type: file.type, data: base64, name: file.name };
+                } else {
+                    let base64 = await fileToBase64(file);
+                    pendingMedia = { type: "application/octet-stream", data: base64, name: file.name };
+                }
+                if (!isPrivate) {
+                    let ta = document.getElementById("messageText");
+                    ta.value = `[已附加 ${file.name}] ` + ta.value;
+                } else {
+                    let ta = document.getElementById("privateMessageText");
+                    ta.value = `[已附加 ${file.name}] ` + ta.value;
+                }
+            } catch (err) { alert(err); }
+        };
+        input.click();
+    }
+
+    // 私信发送
+    async function sendPrivateMessage() {
+        let text = document.getElementById("privateMessageText").value.trim();
+        if (!text && !pendingMedia) return;
+        let mediaCopy = pendingMedia ? { ...pendingMedia } : null;
+        if (mediaCopy && (mediaCopy.type.startsWith("image/") || mediaCopy.type.startsWith("video/")) && currentUserRole !== 'admin') {
+            alert("权限不足：只有站长和管理员可以发送图片或视频");
+            return;
+        }
+        pendingMedia = null;
+        if (!currentPrivateChatTarget) return;
+        let msgText = text;
+        if (mediaCopy) {
+            if (mediaCopy.type.startsWith("image/")) msgText = `[图片] ${text}`;
+            else if (mediaCopy.type.startsWith("video/")) msgText = `[视频] ${text}`;
+            else msgText = `[文件 ${mediaCopy.name}] ${text}`;
+        }
+        sendPrivateMsg(currentUser, currentPrivateChatTarget, msgText);
+        document.getElementById("privateMessageText").value = "";
+        renderPrivateMessages();
+    }
+
+    function renderPrivateMessages() {
+        if (!currentPrivateChatTarget) return;
+        let msgs = getPrivateMsgs(currentUser, currentPrivateChatTarget);
+        let container = document.getElementById("privateMessagesContainer");
+        container.innerHTML = "";
+        msgs.forEach(m => {
+            let div = document.createElement("div");
+            div.className = "private-message" + (m.from === currentUser ? " own" : "");
+            div.innerText = `${m.from === currentUser ? "" : (getProfile(m.from).nickname || m.from) + ": "}${m.text}`;
+            let timeSpan = document.createElement("div"); timeSpan.style.fontSize = "0.6rem"; timeSpan.style.opacity = "0.7"; timeSpan.innerText = m.time;
+            div.appendChild(timeSpan);
+            container.appendChild(div);
+        });
+        container.scrollTop = container.scrollHeight;
+    }
+
+    // 好友列表视图
+    function renderFriendsView() {
+        let container = document.getElementById("friendsView");
+        if (!container) return;
+        let friends = getFriends(currentUser);
+        if (friends.length === 0) {
+            container.innerHTML = "<div style='text-align:center; padding:2rem;'>暂无好友，去添加吧~</div>";
+            return;
+        }
+        container.innerHTML = "";
+        friends.forEach(f => {
+            let profile = getProfile(f);
+            let div = document.createElement("div"); div.className = "friend-item";
+            div.innerHTML = `
+                <div class="friend-info">
+                    <div class="friend-avatar" style="background:${profile.avatar ? 'url('+profile.avatar+')' : '#cbd5e0'}; background-size:cover;">${profile.avatar ? '' : (profile.nickname.charAt(0).toUpperCase())}</div>
+                    <div class="friend-name">${escapeHtml(profile.nickname || f)}</div>
+                </div>
+                <button class="tool-btn chat-friend-btn" data-friend="${f}">💬 私信</button>
+            `;
+            container.appendChild(div);
+        });
+        document.querySelectorAll(".chat-friend-btn").forEach(btn => {
+            btn.onclick = () => openPrivateChat(btn.dataset.friend);
+        });
+    }
+
+    function openPrivateChat(friend) {
+        currentPrivateChatTarget = friend;
+        document.getElementById("privateChatTargetName").innerText = getProfile(friend).nickname || friend;
+        document.getElementById("channelView").style.display = "none";
+        document.getElementById("friendsView").style.display = "none";
+        document.getElementById("privateChatView").style.display = "flex";
+        document.getElementById("channelInputArea").style.display = "none";
+        renderPrivateMessages();
+    }
+
+    function backToFriends() {
+        currentPrivateChatTarget = null;
+        document.getElementById("channelView").style.display = "block";
+        document.getElementById("friendsView").style.display = "block";
+        document.getElementById("privateChatView").style.display = "none";
+        document.getElementById("channelInputArea").style.display = "flex";
+        // 重新调整显示哪个视图
+        let activeTab = document.querySelector(".tab.active")?.dataset.view;
+        if (activeTab === "channel") {
+            document.getElementById("channelView").style.display = "block";
+            document.getElementById("friendsView").style.display = "none";
+        } else if (activeTab === "friends") {
+            document.getElementById("channelView").style.display = "none";
+            document.getElementById("friendsView").style.display = "block";
+        }
+        document.getElementById("privateChatView").style.display = "none";
+        document.getElementById("channelInputArea").style.display = activeTab === "channel" ? "flex" : "none";
+    }
+
+    // 头像更新等
+    function updateAvatarDisplay() {
+        let profile = getProfile(currentUser);
+        let avatarDiv = document.getElementById("userAvatar");
+        if (profile.avatar && profile.avatar.startsWith("data:image")) {
+            avatarDiv.style.backgroundImage = `url(${profile.avatar})`;
+            avatarDiv.style.backgroundSize = "cover";
+            avatarDiv.innerText = "";
+        } else {
+            avatarDiv.style.backgroundImage = "";
+            avatarDiv.innerText = (profile.nickname || currentUser).charAt(0).toUpperCase();
+        }
+    }
+
+    function showProfileModal() {
+        let p = getProfile(currentUser);
+        document.getElementById("profileNickname").value = p.nickname || currentUser;
+        document.getElementById("profileGame").value = p.game || "";
+        document.getElementById("profileSport").value = p.sport || "";
+        document.getElementById("profileBio").value = p.bio || "";
+        document.getElementById("avatarUpload").value = "";
+        document.getElementById("profileModal").style.display = "flex";
+    }
+    function saveProfile() {
+        let nickname = document.getElementById("profileNickname").value.trim() || currentUser;
+        let game = document.getElementById("profileGame").value;
+        let sport = document.getElementById("profileSport").value;
+        let bio = document.getElementById("profileBio").value;
+        let avatarFile = document.getElementById("avatarUpload").files[0];
+        if (avatarFile) {
+            let reader = new FileReader();
+            reader.onload = function (e) {
+                updateProfile(currentUser, { nickname, game, sport, bio, avatar: e.target.result });
+                updateAvatarDisplay(); renderMessages(); document.getElementById("profileModal").style.display = "none";
+            };
+            reader.readAsDataURL(avatarFile);
+        } else {
+            updateProfile(currentUser, { nickname, game, sport, bio });
+            updateAvatarDisplay(); renderMessages(); document.getElementById("profileModal").style.display = "none";
+        }
+    }
+    function showUserProfile(username) {
+        let p = getProfile(username);
+        alert(`用户：${p.nickname || username}\n游戏：${p.game || "无"}\n运动：${p.sport || "无"}\n签名：${p.bio || "无"}`);
+    }
+
+    // 侧边菜单
+    function closeMenu() { document.getElementById("sideMenu").classList.remove("open"); document.getElementById("overlay").classList.remove("show"); }
+    function openMenu() { document.getElementById("sideMenu").classList.add("open"); document.getElementById("overlay").classList.add("show"); }
+    function applySettings() {
+        let fontSize = localStorage.getItem("fontSize") || "16";
+        let theme = localStorage.getItem("theme") || "light";
+        document.body.style.fontSize = fontSize + "px";
+        if (theme === "dark") { document.body.style.backgroundColor = "#1e1e2f"; document.querySelector(".chat-app").style.backgroundColor = "#2d2d3a"; }
+        else { document.body.style.backgroundColor = "#f0f2f5"; document.querySelector(".chat-app").style.backgroundColor = "#fff"; }
+    }
+    function saveSettings() { localStorage.setItem("fontSize", document.getElementById("fontSizeSelect").value); localStorage.setItem("theme", document.getElementById("themeSelect").value); applySettings(); }
+
+    function showChatApp(user) {
+        currentUser = user;
+        currentUserRole = getUserRole(user);
+        document.getElementById("authContainer").style.display = "none";
+        document.getElementById("chatApp").style.display = "flex";
+        document.getElementById("currentUserDisplay").innerText = getProfile(user).nickname || user;
+        updateAvatarDisplay();
+        renderMessages();
+        updateStats();
+        if (currentUserRole === 'admin') document.getElementById("userManageMenuItem").style.display = "flex";
+        else document.getElementById("userManageMenuItem").style.display = "none";
+        // 默认显示聊天频道
+        document.getElementById("channelView").style.display = "block";
+        document.getElementById("friendsView").style.display = "none";
+        document.getElementById("privateChatView").style.display = "none";
+        document.getElementById("channelInputArea").style.display = "flex";
+        renderFriendsView();
+    }
+
+    function logout() { currentUser = null; document.getElementById("authContainer").style.display = "flex"; document.getElementById("chatApp").style.display = "none"; closeMenu(); }
+
+    // 初始化
+    window.onload = () => {
+        initUsers();
+        if (getUsers().length === 0) {
+            addUser("系统", "system");
+            addUser("张三", "1234");
+            addUser("李四", "1234");
+            setUserRole("系统", "admin");
+        }
+        if (getMessages().length === 0) {
+            addMessage({ id: Date.now(), username: "系统", time: formatTime(), text: "欢迎来到和县三中社区！只有管理员可以发送图片/视频。", media: null, likes: [], comments: [] });
+        }
+        // 登录事件
+        document.getElementById("doLoginBtn").onclick = () => { let un = document.getElementById("loginUsername").value.trim(); let pw = document.getElementById("loginPassword").value; if (verifyUser(un, pw)) showChatApp(un); else alert("用户名或密码错误"); };
+        document.getElementById("showRegBtn").onclick = () => { document.getElementById("loginPanel").classList.add("hidden"); document.getElementById("registerPanel").classList.remove("hidden"); };
+        document.getElementById("backToLogin").onclick = () => { document.getElementById("registerPanel").classList.add("hidden"); document.getElementById("loginPanel").classList.remove("hidden"); };
+        document.getElementById("doRegBtn").onclick = () => { let un = document.getElementById("regUsername").value.trim(); let pw = document.getElementById("regPassword").value; let cpw = document.getElementById("regConfirmPwd").value; let cap = document.getElementById("regCaptcha").value.trim(); if (!un || !pw) { alert("用户名/密码不能为空"); return; } if (pw !== cpw) { alert("两次密码不一致"); return; } if (cap !== "13452") { alert("验证码错误"); return; } if (addUser(un, pw)) { alert("注册成功，请登录"); document.getElementById("registerPanel").classList.add("hidden"); document.getElementById("loginPanel").classList.remove("hidden"); } else alert("用户名已存在"); };
+        function togglePwd(inputId, btnId) { let inp = document.getElementById(inputId); let btn = document.getElementById(btnId); btn.onclick = () => { inp.type = inp.type === "password" ? "text" : "password"; btn.innerText = inp.type === "password" ? "👁️" : "🙈"; }; }
+        togglePwd("loginPassword", "toggleLoginPwd"); togglePwd("regPassword", "toggleRegPwd"); togglePwd("regConfirmPwd", "toggleRegConfirmPwd");
+
+        // 标签页切换
+        document.querySelectorAll(".tab").forEach(tab => {
+            tab.onclick = () => {
+                document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+                tab.classList.add("active");
+                let view = tab.dataset.view;
+                if (view === "channel") {
+                    document.getElementById("channelView").style.display = "block";
+                    document.getElementById("friendsView").style.display = "none";
+                    document.getElementById("privateChatView").style.display = "none";
+                    document.getElementById("channelInputArea").style.display = "flex";
+                    renderMessages();
+                } else {
+                    document.getElementById("channelView").style.display = "none";
+                    document.getElementById("friendsView").style.display = "block";
+                    document.getElementById("privateChatView").style.display = "none";
+                    document.getElementById("channelInputArea").style.display = "none";
+                    renderFriendsView();
+                }
+            };
+        });
+
+        // 发送消息
+        document.getElementById("sendMsgBtn").onclick = sendChannelMessage;
+        document.getElementById("sendPrivateMsgBtn").onclick = sendPrivateMessage;
+        document.getElementById("backToFriendsBtn").onclick = backToFriends;
+
+        // 工具栏
+        document.getElementById("emojiBtn").onclick = () => { let p = document.getElementById("emojiPanel"); p.style.display = p.style.display === "none" ? "flex" : "none"; };
+        document.getElementById("imageBtn").onclick = () => handleFileUpload("image/*", true, false);
+        document.getElementById("videoBtn").onclick = () => handleFileUpload("video/*", true, false);
+        document.getElementById("fileBtn").onclick = () => handleFileUpload("*/*", false, false);
+        document.getElementById("privateImageBtn").onclick = () => handleFileUpload("image/*", true, true);
+        document.getElementById("privateVideoBtn").onclick = () => handleFileUpload("video/*", true, true);
+        document.getElementById("privateFileBtn").onclick = () => handleFileUpload("*/*", false, true);
+        document.getElementById("privateEmojiBtn").onclick = () => { let ta = document.getElementById("privateMessageText"); ta.value += "😀"; };
+
+        // 菜单
+        document.getElementById("menuBtn").onclick = openMenu;
+        document.getElementById("closeMenuBtn").onclick = closeMenu;
+        document.getElementById("overlay").onclick = closeMenu;
+        document.getElementById("profileMenuItem").onclick = () => { showProfileModal(); closeMenu(); };
+        document.getElementById("settingsMenuItem").onclick = () => { document.getElementById("settingsModal").style.display = "flex"; closeMenu(); };
+        document.getElementById("closeSettingsBtn").onclick = () => { saveSettings(); document.getElementById("settingsModal").style.display = "none"; };
+        document.getElementById("reportMenuItem").onclick = () => { let reports = JSON.parse(localStorage.getItem(STORAGE_REPORTS) || '[]'); let msg = "举报记录：\n"; if (reports.length === 0) msg += "暂无举报"; else reports.forEach((r, i) => { msg += `${i + 1}. 消息ID:${r.msgId} 原因:${r.reason}\n`; }); alert(msg); closeMenu(); };
+        document.getElementById("userManageMenuItem").onclick = () => {
+            let users = getUsers();
+            let listStr = "用户列表：\n";
+            users.forEach(u => { listStr += `${u.username} (${u.role})\n`; });
+            let newAdmin = prompt(listStr + "\n输入要提升为管理员的用户名：");
+            if (newAdmin && getUsers().find(u => u.username === newAdmin)) {
+                setUserRole(newAdmin, 'admin');
+                alert(`${newAdmin} 已成为管理员`);
+                if (currentUser === newAdmin) currentUserRole = 'admin';
+            } else if (newAdmin) alert("用户不存在");
+            closeMenu();
+        };
+        document.getElementById("aboutMenuItem").onclick = () => { alert("和县三中学生社区 v4.0\n独立好友标签页+私聊\n仅管理员可发图片/视频"); closeMenu(); };
+        document.getElementById("saveProfileBtn").onclick = saveProfile;
+        document.getElementById("closeProfileBtn").onclick = () => document.getElementById("profileModal").style.display = "none";
+        document.getElementById("closeLikeListBtn").onclick = () => document.getElementById("likeListModal").style.display = "none";
+
+        // 表情面板
+        let emojis = "😀😃😄😁😆😅😂🤣😊😇🙂🙃😉😌😍🥰😘😗😙😚😋😛😝😜🤪🤨🧐🤓😎🤩🥳😏😒😞😔😟😕🙁☹️😣😖😫😩🥺😢😭😤😠😡🤬🤯😳🥵🥶😱😨😰😥😓🤗🤔🤭🤫🤥😶😐😑😬🙄😯😦😧😮😲🥱😴🤤😪😵🤐🥴🤢🤮🤧😷🤒🤕🤑🤠😈👿👹👺💀👻👽🤖💩😺😸😹😻😼😽🙀😿😾".split("");
+        let ep = document.getElementById("emojiPanel");
+        emojis.forEach(e => { let s = document.createElement("span"); s.className = "emoji"; s.innerText = e; s.onclick = () => { document.getElementById("messageText").value += e; ep.style.display = "none"; }; ep.appendChild(s); });
+
+        if (!document.getElementById("logoutBtn")) { let btn = document.createElement("button"); btn.id = "logoutBtn"; btn.innerText = "退出"; btn.className = "logout-btn"; btn.onclick = logout; document.querySelector(".chat-header").appendChild(btn); }
+
+        // 举报模态框
+        if (!document.getElementById("reportModal")) {
+            let rdiv = document.createElement("div"); rdiv.id = "reportModal"; rdiv.className = "modal";
+            rdiv.innerHTML = `<h3>举报消息</h3><textarea id="reportReason" placeholder="原因..."></textarea><div><button id="submitReportBtn">提交</button><button id="cancelReportBtn">取消</button></div>`;
+            document.body.appendChild(rdiv);
+            document.getElementById("submitReportBtn").onclick = () => { let reason = document.getElementById("reportReason").value.trim(); if (!reason) { alert("请填写原因"); return; } if (currentReportMsgId) { let reports = JSON.parse(localStorage.getItem(STORAGE_REPORTS) || '[]'); reports.push({ msgId: currentReportMsgId, reporter: currentUser, reason, time: new Date().toISOString() }); localStorage.setItem(STORAGE_REPORTS, JSON.stringify(reports)); alert("举报已提交"); } rdiv.style.display = "none"; };
+            document.getElementById("cancelReportBtn").onclick = () => rdiv.style.display = "none";
+        }
+    };
+</script>
+
+<script src="script.js"></script></body></html>
